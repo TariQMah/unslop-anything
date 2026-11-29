@@ -1198,6 +1198,7 @@ const rules = [
     family: "interaction",
     severity: "minor",
     stacks: ["js"],
+    platforms: ["mobile", "universal"],
     message: "Screen with a text input and no keyboard handling. The keyboard may cover the field.",
     fix: "Use KeyboardAvoidingView, automaticallyAdjustKeyboardInsets, or the project's keyboard library, and set keyboardShouldPersistTaps on the scroll view. Check it on a small phone.",
     find({ code }) {
