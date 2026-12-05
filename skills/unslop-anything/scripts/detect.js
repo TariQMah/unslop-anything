@@ -2399,39 +2399,41 @@ const rules = [
       const hits = [];
       const re = /<MaskedView|\bShaderMask\s*\(|\.foregroundStyle\(\s*(?:LinearGradient|\.linearGradient)|\.foregroundStyle\([^)]*Gradient|background-clip:\s*text|-webkit-background-clip:\s*text|(?<![\w$-])["']?(?:WebkitBackgroundClip|backgroundClip|-webkit-background-clip)["']?\s*:\s*["'`]text["'`]|\bbg-clip-text\b|\bforeground\s*:\s*\(?\s*Paint\(\s*\)(?:\s*\.\.(?!shader\b)\w+\s*=(?:[ \t]*\r?\n\s*(?=\S))?(?:[^;\n(),.\s]|[ \t]+(?!\s|\.\.)|\.(?!\.))*?(?:\((?:[^()]|\([^()]*\))*\)(?:[^;\n(),.\s]|[ \t]+(?!\s|\.\.)|\.(?!\.))*?)*?)*?\s*\.\.shader\s*=\s*\(?\s*(?:const\s+)?(?:\w+\.)?(?:(?:Linear|Radial|Sweep)Gradient\b|Gradient\.(?:linear|radial|sweep)\b)/;
       for (const m of matches(re, code)) hits.push(m.index);
-            // Issue #558: a gradient masked by text fills the text with the gradient.
-            for (const m of matches(/\b(?:LinearGradient|RadialGradient|AngularGradient|EllipticalGradient)\s*\(/, code)) {
-                      const open = m.index + m[0].length - 1;
-                      const close = callEnd(code, open);
-                      if (close <= open || code[close - 1] !== ")") continue;
-                      let i = close;
-                      while (/\s/.test(code[i])) i++;
-                      if (code.slice(i, i + 5) !== ".mask") continue;
-                      i += 5;
-                      while (/\s/.test(code[i])) i++;
-                      if (code[i] === "{") {
-                                  let j = i + 1;
-                                  while (/\s/.test(code[j])) j++;
-                                  if (code.slice(j, j + 5) === "Text(") hits.push(m.index);
-                                  continue;
-                      }
-                      if (code[i] !== "(") continue;
-                      const maskClose = callEnd(code, i);
-                      if (maskClose <= i || code[maskClose - 1] !== ")") continue;
-                      let j = i + 1;
-                      while (/\s/.test(code[j])) j++;
-                      if (code.slice(j, j + 5) === "Text(") {
-                                  hits.push(m.index);
-                                  continue;
-                      }
-                      // Trailing closure with arguments: .mask(alignment: .center) { Text(...) }.
-                      let k = maskClose;
-                      while (/\s/.test(code[k])) k++;
-                      if (code[k] !== "{") continue;
-                      k++;
-                      while (/\s/.test(code[k])) k++;
-                      if (code.slice(k, k + 5) === "Text(") hits.push(m.index);
-            }
+      // Issue #558: a gradient masked by text fills the text with the gradient.
+      const maskBudget = { spent: 0 };
+      for (const m of matches(/\b(?:LinearGradient|RadialGradient|AngularGradient|EllipticalGradient)\s*\(/, code)) {
+        if (maskBudget.spent > SCAN_BUDGET) break;
+        const open = m.index + m[0].length - 1;
+        const close = callEnd(code, open, open, maskBudget);
+        if (close <= open || code[close - 1] !== ")") continue;
+        let i = close;
+        while (/\s/.test(code[i])) i++;
+        if (code.slice(i, i + 5) !== ".mask") continue;
+        i += 5;
+        while (/\s/.test(code[i])) i++;
+        if (code[i] === "{") {
+          let j = i + 1;
+          while (/\s/.test(code[j])) j++;
+          if (code.slice(j, j + 5) === "Text(") hits.push(m.index);
+          continue;
+        }
+        if (code[i] !== "(") continue;
+        const maskClose = callEnd(code, i, i, maskBudget);
+        if (maskClose <= i || code[maskClose - 1] !== ")") continue;
+        let j = i + 1;
+        while (/\s/.test(code[j])) j++;
+        if (code.slice(j, j + 5) === "Text(") {
+          hits.push(m.index);
+          continue;
+        }
+        // Trailing closure with arguments: .mask(alignment: .center) { Text(...) }.
+        let k = maskClose;
+        while (/\s/.test(code[k])) k++;
+        if (code[k] !== "{") continue;
+        k++;
+        while (/\s/.test(code[k])) k++;
+        if (code.slice(k, k + 5) === "Text(") hits.push(m.index);
+      }
       // Compose: only a brush passed to TextStyle/SpanStyle is gradient text.
       // Modifier.background(brush = ...) and Modifier.border(..., brush = ...)
       // are plain gradient surfaces, not text, so they stay with slop-gradient.

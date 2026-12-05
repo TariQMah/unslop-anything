@@ -1772,18 +1772,18 @@ test("gradient-text flags Flutter text painted with a gradient shader (issue #14
 });
 
 test("gradient-text flags a SwiftUI gradient masked by text (issue #558)", () => {
-    const lines = (src) => scanSource(src, "Hero.swift", { kind: "mobile" }).filter((f) => f.rule === "gradient-text").map((f) => f.line);
-    const g = "LinearGradient(colors: [.purple, .pink], startPoint: .leading, endPoint: .trailing)";
-    assert.deepStrictEqual(lines(`${g}\n  .mask(Text("Pro").font(.largeTitle.bold()))\n`), [1]);
-    assert.deepStrictEqual(lines("RadialGradient(gradient: Gradient(colors: [.red, .blue]), center: .center, startRadius: 0, endRadius: 100)\n  .mask(Text(\"Pro\"))\n"), [1]);
-    assert.deepStrictEqual(lines(`${g}\n  .mask { Text("Pro") }\n`), [1]);
-    assert.deepStrictEqual(lines(`${g}\n  .mask(alignment: .center) { Text("Pro") }\n`), [1]);
-    assert.deepStrictEqual(lines("AngularGradient(gradient: Gradient(colors: [.red, .blue]), center: .center)\n  .mask(Text(\"Pro\"))\n"), [1]);
-    assert.deepStrictEqual(lines("EllipticalGradient(gradient: Gradient(colors: [.red, .blue]), center: .center)\n  .mask(Text(\"Pro\"))\n"), [1]);
-    // Quiet: a gradient masked by a shape, and text masked by a gradient.
-    assert.deepStrictEqual(lines(`${g}\n  .mask(RoundedRectangle(cornerRadius: 12))\n`), []);
-    assert.deepStrictEqual(lines(`${g}\n  .mask(Circle())\n`), []);
-    assert.deepStrictEqual(lines(`Text("Pro").mask(${g})\n`), []);
+  const lines = (src) => scanSource(src, "Hero.swift", { kind: "mobile" }).filter((f) => f.rule === "gradient-text").map((f) => f.line);
+  const g = "LinearGradient(colors: [.purple, .pink], startPoint: .leading, endPoint: .trailing)";
+  assert.deepStrictEqual(lines(`${g}\n  .mask(Text("Pro").font(.largeTitle.bold()))\n`), [1]);
+  assert.deepStrictEqual(lines("RadialGradient(gradient: Gradient(colors: [.red, .blue]), center: .center, startRadius: 0, endRadius: 100)\n  .mask(Text(\"Pro\"))\n"), [1]);
+  assert.deepStrictEqual(lines(`${g}\n  .mask { Text("Pro") }\n`), [1]);
+  assert.deepStrictEqual(lines(`${g}\n  .mask(alignment: .center) { Text("Pro") }\n`), [1]);
+  assert.deepStrictEqual(lines("AngularGradient(gradient: Gradient(colors: [.red, .blue]), center: .center)\n  .mask(Text(\"Pro\"))\n"), [1]);
+  assert.deepStrictEqual(lines("EllipticalGradient(gradient: Gradient(colors: [.red, .blue]), center: .center)\n  .mask(Text(\"Pro\"))\n"), [1]);
+  // Quiet: a gradient masked by a shape, and text masked by a gradient.
+  assert.deepStrictEqual(lines(`${g}\n  .mask(RoundedRectangle(cornerRadius: 12))\n`), []);
+  assert.deepStrictEqual(lines(`${g}\n  .mask(Circle())\n`), []);
+  assert.deepStrictEqual(lines(`Text("Pro").mask(${g})\n`), []);
 });
 
 test("decorative-pulse reads a long stylesheet line with no braces in linear time (issue #609)", () => {
